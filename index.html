@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Sweet Delight</title>
+    <link rel="stylesheet" href="css/customer.css">
+
+    <!-- Smooth scroll -->
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo">Sweet Delight</div>
+
+        <div class="nav-menu">
+            <a href="#home" class="active">Trang chủ</a>
+            <a href="#products">Sản phẩm</a>
+            <a href="#about">Giới thiệu</a>
+            <a href="#contact">Liên hệ</a>
+        </div>
+
+        <div class="nav-right">
+            <button class="btn" onclick="goToLogin()">Đăng nhập</button>
+        </div>
+    </header>
+
+    <!-- BANNER -->
+    <section id="home" class="banner">
+
+        <div class="banner-left">
+            <h3>Welcome to</h3>
+            <h1>Sweet Delight</h1>
+            <p>Những chiếc bánh ngọt ngào dành cho mọi khoảnh khắc đặc biệt</p>
+        </div>
+
+        <div class="banner-right">
+            <img src="img/cake1.png">
+        </div>
+
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products">
+
+        <div class="section-title">
+            <h2>Sản phẩm nổi bật</h2>
+        </div>
+
+        <div class="container">
+            <div class="products" id="productList"></div>
+        </div>
+
+    </section>
+
+
+    <!-- GIỚI THIỆU -->
+    <section id="about" class="about-section">
+
+        <div class="section-title">
+            <h2>Giới thiệu</h2>
+        </div>
+
+        <div class="about-wrapper">
+
+            <div class="about-card">
+
+                <div class="about-icon">🍰</div>
+
+                <h3>Sweet Delight Bakery</h3>
+
+                <p>
+                    Chúng tôi chuyên cung cấp các loại bánh ngọt tươi mới mỗi ngày,
+                    được làm thủ công từ nguyên liệu chất lượng cao.
+                </p>
+
+                <p>
+                    Với tiêu chí <b>Ngon – Đẹp – Tươi mới</b>,
+                    chúng tôi mang đến trải nghiệm ngọt ngào cho mọi khoảnh khắc đặc biệt.
+                </p>
+
+                <div class="about-tags">
+                    <span>✨ Handmade</span>
+                    <span>🥛 Fresh Cream</span>
+                    <span>🎂 Daily Bake</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- LIÊN HỆ -->
+    <section id="contact" class="contact-section">
+
+        <div class="section-title">
+            <h2>Liên hệ</h2>
+        </div>
+
+        <div class="contact-wrapper">
+
+            <!-- LEFT -->
+            <div class="contact-info">
+
+                <h3>📍 Thông tin cửa hàng</h3>
+
+                <p>📧 Email: sweet@gmail.com</p>
+                <p>📞 Phone: 0123 456 789</p>
+                <p>🏠 Địa chỉ: Bình Dương, Việt Nam</p>
+
+                <div class="contact-note">
+                    <p>💡 Chúng tôi phản hồi trong vòng 24h</p>
+                </div>
+
+            </div>
+
+            <!-- RIGHT -->
+            <div class="contact-form">
+
+                <h3>📩 Gửi tin nhắn</h3>
+
+                <input type="text" placeholder="Họ tên">
+                <input type="email" placeholder="Email">
+                <textarea placeholder="Nội dung"></textarea>
+
+                <button class="btn">Gửi liên hệ</button>
+
+            </div>
+
+        </div>
+
+    </section>
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-container">
+
+            <div class="footer-col">
+                <h3>Sweet Delight</h3>
+                <p>Những chiếc bánh ngọt ngào cho mọi khoảnh khắc đặc biệt.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Liên kết</h4>
+                <ul>
+                    <li><a href="#home">Trang chủ</a></li>
+                    <li><a href="#products">Sản phẩm</a></li>
+                    <li><a href="#about">Giới thiệu</a></li>
+                    <li><a href="#contact">Liên hệ</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Liên hệ</h4>
+                <p>Email: sweet@gmail.com</p>
+                <p>Phone: 0123 456 789</p>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            © 2026 Sweet Delight. All rights reserved.
+        </div>
+
+    </footer>
+
+    <!-- JS -->
+    <script src="js/index.js?v=3"></script>
+
+</body>
+</html>

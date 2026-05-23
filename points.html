@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản Lý Điểm Tích Lũy</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; }
+        .points-container { max-width: 700px; background: white; margin: 20px auto; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        
+        /* Bảng tổng quan điểm */
+        .points-overview { background: linear-gradient(135deg, #ff9800, #f57c00); color: white; padding: 25px; border-radius: 10px; text-align: center; margin-bottom: 25px; position: relative; overflow: hidden; }
+        .points-overview h2 { margin: 0; font-size: 18px; opacity: 0.9; }
+        .big-number { font-size: 48px; font-weight: bold; margin: 10px 0; }
+        .member-rank { background: rgba(255, 255, 255, 0.2); padding: 5px 15px; border-radius: 20px; display: inline-block; font-size: 14px; font-weight: bold; }
+        
+        /* Quy đổi điểm */
+        .rate-info { display: flex; justify-content: space-around; background: #fff8e1; border: 1px solid #ffe082; padding: 15px; border-radius: 8px; margin-bottom: 25px; font-size: 14px; color: #b78103; }
+        
+        /* Lịch sử giao dịch điểm */
+        h3 { border-bottom: 2px solid #f4f6f9; padding-bottom: 10px; color: #333; margin-top: 0; }
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .history-table th, .history-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .history-table th { background-color: #f8f9fa; color: #666; font-size: 14px; }
+        
+        /* Màu sắc cho trạng thái điểm */
+        .status-plus { color: #4CAF50; font-weight: bold; }
+        .status-minus { color: #F44336; font-weight: bold; }
+        
+        .btn-home { display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #f57c00; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+        .btn-home:hover { background-color: #e65100; }
+    </style>
+</head>
+<body>
+
+<div class="points-container">
+    <div class="points-overview">
+        <h2>Số điểm tích lũy hiện tại</h2>
+        <div class="big-number" id="displayTotalPoints">0</div>
+        <div class="member-rank" id="displayRank">Thành viên Đồng</div>
+    </div>
+
+    <div class="rate-info">
+        <span>Tỷ lệ tích lũy: <strong>Nhận 5% điểm</strong> dựa trên giá trị đơn hàng</span>
+        <span>Giá trị quy đổi: <strong>1 điểm = 1,000 VNĐ</strong></span>
+    </div>
+
+    <div class="history-section">
+        <h3>Lịch sử thay đổi điểm</h3>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Ngày giao dịch</th>
+                    <th>Nội dung</th>
+                    <th>Thay đổi</th>
+                </tr>
+            </thead>
+            <tbody id="historyTableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <center><a href="customerIndex.html" class="btn-home">Quay lại trang chủ</a></center>
+</div>
+
+<script>
+// Hàm hiển thị điểm và lịch sử lên màn hình quản lý của khách
+function loadPointsPage() {
+    // 1. XÁC ĐỊNH AI ĐANG ĐĂNG NHẬP ĐỂ LẤY KHÓA (KEY) RIÊNG
+    const currentUser = localStorage.getItem("currentUser") || "guest";
+    const userPointsKey = "userPoints_" + currentUser;
+    const pointsHistoryKey = "pointsHistory_" + currentUser;
+
+    // Nếu tài khoản này mới tinh chưa từng có điểm, cho mặc định 85 điểm làm vốn
+    if (localStorage.getItem(userPointsKey) === null) {
+        localStorage.setItem(userPointsKey, "85");
+    }
+    if (localStorage.getItem(pointsHistoryKey) === null) {
+        const sampleHistory = [
+            { date: new Date().toLocaleString(), note: "Tích điểm thưởng đăng ký tài khoản", change: "+50" },
+            { date: new Date().toLocaleString(), note: "Tích điểm thưởng hoàn thành cập nhật hồ sơ", change: "+35" }
+        ];
+        localStorage.setItem(pointsHistoryKey, JSON.stringify(sampleHistory));
+    }
+
+    // 2. ĐỌC DỮ LIỆU CHÍNH XÁC TỪ KEY CỦA TÀI KHOẢN NÀY
+    const currentPoints = parseInt(localStorage.getItem(userPointsKey)) || 0;
+    const history = JSON.parse(localStorage.getItem(pointsHistoryKey)) || [];
+
+    // Hiển thị tổng số điểm lên vòng tròn màu cam (Giữ nguyên phần hiển thị của bạn)
+    document.getElementById("displayTotalPoints").innerText = currentPoints;
+
+    // --- Khúc code phân hạng thành viên (vàng/bạc/đồng) và vẽ bảng lịch sử phía dưới giữ nguyên 100% của bạn ---
+    const rankElement = document.getElementById("displayRank");
+    if (currentPoints >= 200) {
+        rankElement.innerText = "👑 Thành viên Vàng";
+    } else if (currentPoints >= 100) {
+        rankElement.innerText = "🥈 Thành viên Bạc";
+    } else {
+        rankElement.innerText = "🥉 Thành viên Đồng";
+    }
+
+    const tableBody = document.getElementById("historyTableBody");
+    let htmlContent = "";
+    if (history.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#999;">Chưa có lịch sử giao dịch điểm.</td></tr>`;
+        return;
+    }
+    history.forEach(item => {
+        let changeClass = item.change.startsWith("+") ? "status-plus" : "status-minus";
+        htmlContent += `
+            <tr>
+                <td>${item.date}</td>
+                <td>${item.note}</td>
+                <td class="${changeClass}">${item.change} điểm</td>
+            </tr>
+        `;
+    });
+    tableBody.innerHTML = htmlContent;
+}
+
+// Kích hoạt nạp dữ liệu khi mở trang lên
+window.onload = loadPointsPage;
+</script>
+
+</body>
+</html>

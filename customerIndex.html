@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Sweet Delight</title>
+    <link rel="stylesheet" href="css/customer.css">
+</head>
+
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <header class="header">
+
+        <div class="logo">Sweet Delight</div>
+
+        <!-- MENU -->
+        <div class="nav-menu">
+            <a href="customerIndex.html" class="active">Trang chủ</a>
+            <a href="order-history.html">Đơn hàng</a>
+            <a href="points.html">Điểm</a>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="nav-right">
+
+            <div class="user-tools">
+
+                <div class="points">
+                    
+                </div>
+
+                <div class="cart" onclick="goToCart()">
+                    🛒
+                    <span id="cartCount" class="cart-badge">0</span>
+                </div>
+
+            </div>
+
+            <button class="btn logout-btn" onclick="logout()">Đăng xuất</button>
+
+        </div>
+
+    </header>
+
+    <!-- BANNER -->
+    <div class="banner">
+        <div class="banner-left">
+            <h3>Welcome to</h3>
+            <h1>Sweet Delight</h1>
+            <p>Những chiếc bánh ngọt ngào dành cho mọi khoảnh khắc đặc biệt</p>
+        </div>
+
+        <div class="banner-right">
+            <img src="img/cake1.png">
+        </div>
+    </div>
+
+
+
+
+    <!-- PRODUCTS -->
+    <section id="products">
+
+        <div class="section-title">
+            <h2>Sản phẩm nổi bật</h2>
+        </div>
+
+        <div class="container">
+            <div class="products" id="productList"></div>
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-container">
+
+            <div class="footer-col">
+                <h3>Sweet Delight</h3>
+                <p>Những chiếc bánh ngọt ngào cho mọi khoảnh khắc đặc biệt.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Liên kết</h4>
+                <ul>
+                    <li><a href="#">Trang chủ</a></li>
+                    <li><a href="#">Sản phẩm</a></li>
+                    <li><a href="#">Giới thiệu</a></li>
+                    <li><a href="#">Liên hệ</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Liên hệ</h4>
+                <p>Email: sweet@gmail.com</p>
+                <p>Phone: 0123 456 789</p>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            © 2026 Sweet Delight. All rights reserved.
+        </div>
+
+    </footer>
+
+    <!-- JS -->
+    <script src="js/customer.js"></script>
+
+</body>
+</html>

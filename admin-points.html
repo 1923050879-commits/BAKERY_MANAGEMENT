@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Quản Lý Điểm Tích Lũy</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #eceff1; padding: 20px; color: #333; }
+        .admin-container { max-width: 1000px; background: white; margin: 0 auto; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h2 { color: #2e7d32; text-align: center; margin-bottom: 30px; }
+        
+        /* Tab chuyển đổi giữa Danh sách và Lịch sử */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .tab-btn { padding: 10px 20px; background: #cfd8dc; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; }
+        .tab-btn.active { background: #2e7d32; color: white; }
+        
+        /* Bảng dữ liệu */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; display: none; }
+        table.active { display: table; }
+        th, td { padding: 12px; border: 1px solid #cfd8dc; text-align: left; font-size: 14px; }
+        th { background: #2e7d32; color: white; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        
+        /* Badge phân hạng */
+        .rank-badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; }
+        .rank-gold { background: #fff8e1; color: #ffb300; border: 1px solid #ffe082; }
+        .rank-silver { background: #f5f5f5; color: #757575; border: 1px solid #e0e0e0; }
+        .rank-bronze { background: #efebe9; color: #8d6e63; border: 1px solid #d7ccc8; }
+        
+        /* Màu sắc điểm số */
+        .points-plus { color: #4caf50; font-weight: bold; }
+        .points-minus { color: #f44336; font-weight: bold; }
+        
+        .btn-back { display: inline-block; margin-bottom: 15px; color: #546e7a; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <h2>🪙 Hệ Thống Quản Lý Điểm Tích Lũy Khách Hàng (ADMIN)</h2>
+    <a href="adminIndex.html" class="btn-back">⬅ Quay lại trang quản trị</a>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('customer-tab', this)">👥 Điểm số hiện tại của Khách</button>
+        <button class="tab-btn" onclick="switchTab('history-tab', this)">📜 Toàn bộ lịch sử biến động điểm</button>
+    </div>
+
+    <table id="customerTable" class="active">
+        <thead>
+            <tr>
+                <th>Tên khách hàng</th>
+                <th>Số điện thoại</th>
+                <th>Địa chỉ gần nhất</th>
+                <th>Điểm tích lũy hiện tại</th>
+                <th>Hạng thành viên</th>
+            </tr>
+        </thead>
+        <tbody id="customerPointsBody">
+            </tbody>
+    </table>
+
+    <table id="historyTable">
+        <thead>
+            <tr>
+                <th>Thời gian</th>
+                <th>Khách hàng</th>
+                <th>Nội dung giao dịch</th>
+                <th>Biến động</th>
+            </tr>
+        </thead>
+        <tbody id="historyPointsBody">
+            </tbody>
+    </table>
+</div>
+
+<script>
+// Hàm chuyển đổi qua lại giữa 2 bảng quản lý
+function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('table').forEach(t => t.classList.remove('active'));
+    
+    btn.classList.add('active');
+    if (tabName === 'customer-tab') {
+        document.getElementById('customerTable').classList.add('active');
+    } else {
+        document.getElementById('historyTable').classList.add('active');
+    }
+}
+
+function loadAdminPointsData() {
+    const customerBody = document.getElementById("customerPointsBody");
+    const historyBody = document.getElementById("historyPointsBody");
+    
+    // Xóa sạch dữ liệu cũ trên giao diện trước khi nạp mới
+    customerBody.innerHTML = "";
+    historyBody.innerHTML = "";
+
+    let hasData = false;
+
+    // VÒNG LẶP THÔNG MINH: Quét toàn bộ LocalStorage của trình duyệt
+    for (let i = 0; i < localStorage.length; i++) {
+        let key = localStorage.key(i);
+
+        // Nếu tìm thấy Key nào có tên bắt đầu bằng "userPoints_" (Ví dụ: userPoints_Quynh, userPoints_Diem)
+        if (key.startsWith("userPoints_")) {
+            hasData = true;
+            
+            let username = key.replace("userPoints_", ""); // Cắt chữ để lấy lại tên tài khoản nguyên bản
+            let currentPoints = parseInt(localStorage.getItem(key)) || 0;
+            
+            // Tìm lịch sử điểm tương ứng của riêng người này
+            let historyKey = "pointsHistory_" + username;
+            let pointsHistory = JSON.parse(localStorage.getItem(historyKey)) || [];
+
+            // Tính toán phân hạng thành viên cho từng người
+            let rankBadge = "";
+            if (currentPoints >= 200) {
+                rankBadge = `<span class="rank-badge rank-gold">👑 Vàng</span>`;
+            } else if (currentPoints >= 100) {
+                rankBadge = `<span class="rank-badge rank-silver">🥈 Bạc</span>`;
+            } else {
+                rankBadge = `<span class="rank-badge rank-bronze">🥉 Đồng</span>`;
+            }
+
+            // Đổ dữ liệu vào BẢNG 1: Danh sách tổng điểm hiện tại của từng người
+            customerBody.innerHTML += `
+                <tr>
+                    <td><strong>${username}</strong></td>
+                    <td>Thành viên Hệ Thống</td>
+                    <td><small style="color:#666;">Local Account</small></td>
+                    <td style="font-size:15px; font-weight:bold; color:#f57c00;">🪙 ${currentPoints} điểm</td>
+                    <td>${rankBadge}</td>
+                </tr>
+            `;
+
+            // Đổ dữ liệu vào BẢNG 2: Tổng hợp tất cả lịch sử cộng trừ điểm của người này
+            pointsHistory.forEach(item => {
+                let isPlus = item.change.startsWith("+");
+                let changeStyle = isPlus ? "points-plus" : "points-minus";
+
+                historyBody.innerHTML += `
+                    <tr>
+                        <td style="color:#666;">${item.date}</td>
+                        <td><strong>${username}</strong></td>
+                        <td>${item.note}</td>
+                        <td class="${changeStyle}">${item.change} điểm</td>
+                    </tr>
+                `;
+            });
+        }
+    }
+
+    // Nếu duyệt hết bộ nhớ mà không thấy tài khoản nào
+    if (!hasData) {
+        customerBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#999;">Chưa có dữ liệu tích điểm của khách hàng nào.</td></tr>`;
+        historyBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#999;">Chưa có lịch sử biến động điểm nào.</td></tr>`;
+    }
+}
+
+// Chạy hàm nạp dữ liệu ngay khi mở trang bằng Live Server
+window.onload = loadAdminPointsData;
+</script>
+</body>
+</html>

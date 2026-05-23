@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký</title>
+    <link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+
+    <div class="form-wrapper">
+
+        <div class="form-container">
+            <h2 class="form-title">Đăng ký tài khoản</h2>
+
+            <div class="form-group">
+                <input type="text" id="username" placeholder="Tên đăng ký">
+            </div>
+
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Mật khẩu" onkeyup="checkPassword()">
+            </div>
+
+            <div class="form-check">
+                <input type="checkbox" onclick="showPassword()"> Hiện mật khẩu
+            </div>
+
+            <div class="password-rule" id="rule1">Ít nhất 8 ký tự</div>
+            <div class="password-rule" id="rule2">Có chữ hoa</div>
+            <div class="password-rule" id="rule3">Có số</div>
+
+            <button class="btn full-btn" onclick="register()">Đăng ký</button>
+
+            <div class="form-footer">
+                Đã có tài khoản? <a href="login.html">Đăng nhập</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/register.js"></script>
+
+</body>
+</html>

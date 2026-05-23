@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Giỏ hàng</title>
+    <link rel="stylesheet" href="css/cart.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            Sweet Delight
+        </div>
+        <div class="nav-menu">
+    <a href="customerIndex.html">Trang chủ</a>
+        <a href="order-history.html">Đơn hàng</a>
+    <a href="points.html">Điểm</a>
+</div>
+        <div class="nav-right">
+            
+            <button class="btn" onclick="goHome()">
+                Trở về
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <h1 class="cart-title">Sản phẩm trong giỏ</h1>
+
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Tên món</th>
+                    <th>Giá</th>
+                    <th>Số lượng</th>
+                    <th>Tổng cộng</th>
+                    <th>Xóa</th>
+                </tr>
+            </thead>
+            <tbody id="cartItems">
+            </tbody>
+        </table>
+
+        <h2 id="totalPrice"></h2>
+
+        <div style="text-align:center; margin-top:30px;">
+            <button class="btn" onclick="delivery()">
+                Thanh toán
+            </button>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>Sweet Delight</h3>
+                <p>Những chiếc bánh ngọt ngào cho mọi khoảnh khắc đặc biệt.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Liên kết</h4>
+                <ul>
+                    <li><a href="index.html">Trang chủ</a></li>
+                    <li><a href="#">Sản phẩm</a></li>
+                    <li><a href="#">Liên hệ</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Liên hệ</h4>
+                <p>Email: sweet@gmail.com</p>
+                <p>Phone: 0123 456 789</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            © 2026 Sweet Delight
+        </div>
+
+    </footer>
+
+    <script src="js/cart.js"></script>
+
+</body>
+</html>

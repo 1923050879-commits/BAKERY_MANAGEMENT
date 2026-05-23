@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+
+    <div class="form-wrapper">
+
+        <div class="form-container">
+
+            <h2 class="form-title">Đăng nhập</h2>
+
+            <!-- USERNAME -->
+            <div class="form-group">
+                <input type="text" id="username" placeholder="Tên đăng nhập">
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Mật khẩu">
+            </div>
+
+            <!-- SHOW PASSWORD -->
+            <div class="form-check">
+                <input type="checkbox" onclick="showPassword()"> Hiện mật khẩu
+            </div>
+
+            <!-- LOGIN BUTTON -->
+            <button class="btn full-btn" onclick="login()">
+                Đăng nhập
+            </button>
+
+            <!-- FOOTER -->
+            <div class="form-footer">
+                Chưa có tài khoản? <a href="register.html">Đăng ký</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="js/login.js"></script>
+
+</body>
+</html>

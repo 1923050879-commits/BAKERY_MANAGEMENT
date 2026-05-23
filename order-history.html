@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch Sử Mua Hàng - Tất Cả Đơn Hàng</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            background: white;
+            margin: 0 auto;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Thanh tiêu đề chứa tiêu đề và nút quay lại chung một hàng ở ĐẦU TRANG */
+       
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            /* -- THÊM CÁC DÒNG DƯỚI ĐÂY ĐỂ CỐ ĐỊNH -- */
+            position: sticky; /* Cho phép phần tử dính lại khi cuộn */
+            top: 0; /* Dính ở vị trí sát mép trên cùng của trình duyệt */
+            background: white; /* Phủ nền trắng để danh sách bên dưới cuộn qua không bị rối mắt */
+            z-index: 100; /* Đảm bảo thanh này luôn nổi lên trên các thẻ đơn hàng */
+            padding-top: 15px; /* Thêm chút khoảng trống phía trên cho đẹp */
+        }
+
+        h2 {
+            color: #333;
+            margin: 0;
+        }
+
+        /* Nút quay lại trang chủ nằm ở góc trên bên phải */
+        .btn-home {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.3s;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+            .btn-home:hover {
+                background: #388e3c;
+                transform: translateY(-1px);
+            }
+
+        .order-card {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #fff;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            align-items: center;
+        }
+
+        .order-body {
+            padding: 10px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #ff9800;
+        }
+
+        .status-shipping {
+            background: #00bcd4;
+        }
+
+        .status-done {
+            background: #4CAF50;
+        }
+
+        .price-text {
+            color: red;
+            font-weight: bold;
+        }
+
+        /* CSS Nút Đánh giá */
+        .btn-review {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+            .btn-review:hover {
+                background: #0b7dda;
+            }
+
+        /* ===== CSS CHO MODAL ĐÁNH GIÁ ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .stars-container {
+            font-size: 40px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .star {
+            color: #ccc;
+            transition: 0.2s;
+        }
+
+            .star.selected {
+                color: #fbc02d;
+            }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-family: Arial;
+            box-sizing: border-box;
+            resize: vertical;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+            textarea:focus {
+                border-color: #2196F3;
+            }
+
+        .btn-submit-review {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-cancel-review {
+            background: #999;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-row">
+            <h2>📦 Danh sách đơn hàng của bạn</h2>
+            <a href="customerIndex.html" class="btn-home">Quay lại trang chủ</a>
+        </div>
+
+        <div id="orderList"></div>
+    </div>
+
+    <div id="reviewModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-top:0; color:#333;">Đánh giá sản phẩm</h3>
+            <p style="color:#666; font-size:14px; margin-bottom: 0;">Vui lòng chọn mức độ hài lòng của bạn</p>
+
+            <div class="stars-container" id="starSelection">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+            </div>
+
+            <textarea id="reviewComment" rows="4" placeholder="Chia sẻ cảm nhận của bạn về chất lượng bánh, giao hàng..."></textarea>
+
+            <div>
+                <button class="btn-submit-review" onclick="submitReview()">Gửi đánh giá</button>
+                <button class="btn-cancel-review" onclick="closeReviewModal()">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentReviewIndex = -1;
+        let currentRating = 0;
+
+        function loadAllOrders() {
+            const orderList = document.getElementById("orderList");
+            const allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+
+            if (allOrders.length === 0) {
+                orderList.innerHTML = "<p style='text-align:center; color:#999; padding: 20px;'>Bạn chưa có đơn hàng nào.</p>";
+                return;
+            }
+
+            let html = "";
+            allOrders.forEach((order, index) => {
+                let itemsText = "";
+                if (order.items && Array.isArray(order.items)) {
+                    itemsText = order.items.map(item => `${item.name} (x${item.quantity})`).join(", ");
+                } else {
+                    itemsText = "Không có thông tin món";
+                }
+
+                let statusClass = "status-pending";
+                let statusText = order.status || "Chưa xử lý";
+
+                if (statusText === "Đang giao hàng") {
+                    statusClass = "status-shipping";
+                } else if (statusText === "Đã giao thành công" || statusText === "Đã xác nhận") {
+                    statusClass = "status-done";
+                }
+
+                // ===== LOGIC HIỂN THỊ ĐÁNH GIÁ =====
+                let reviewSectionHTML = "";
+
+                if (statusText === "Đã giao thành công" || statusText === "Đã giao hàng") {
+                    if (order.review) {
+                        let stars = '⭐'.repeat(order.review.rating);
+                        let adminReply = order.review.adminReply
+                            ? `<div style="background:#e8f5e9; padding:8px; border-left:3px solid #4CAF50; margin-top:8px; color:#2e7d32; border-radius:0 4px 4px 0;"><strong>Shop phản hồi:</strong> ${order.review.adminReply}</div>`
+                            : ``;
+
+                        reviewSectionHTML = `
+                                <div style="background:#f9f9f9; padding:12px; border-radius:6px; margin-top:15px; border: 1px dashed #ccc;">
+                                    <div style="font-size:16px; margin-bottom:5px;">${stars}</div>
+                                    <div style="font-style:italic; color:#444;">"${order.review.content}"</div>
+                                    ${adminReply}
+                                </div>
+                            `;
+                    }
+                    else if (order.hasReviewed) {
+                        reviewSectionHTML = `<div style="color: #f44336; font-style: italic; margin-top: 15px; font-weight: bold; padding: 10px; background: #ffebee; border-radius: 6px;">⚠️ Đánh giá của bạn đã bị cửa hàng gỡ bỏ do vi phạm tiêu chuẩn cộng đồng.</div>`;
+                    }
+                    else {
+                        reviewSectionHTML = `<button class="btn-review" onclick="openReviewModal(${index})">⭐ Viết Đánh Giá</button>`;
+                    }
+                }
+
+                html += `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span>Mã đơn: ${order.orderId}</span>
+                            <span class="status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="order-body">
+                            <p><strong>Ngày đặt:</strong> ${order.date || 'Chưa cập nhật'}</p>
+                            <p><strong>Sản phẩm:</strong> ${itemsText}</p>
+                            <p><strong>Tổng tiền:</strong> <span class="price-text">${parseInt(order.totalPrice).toLocaleString('vi-VN')} VNĐ</span></p>
+                            <p><strong>Địa chỉ:</strong> ${order.address || 'Chưa cập nhật'}</p>
+
+                            ${reviewSectionHTML}
+                        </div>
+                    </div>
+                    `;
+            });
+
+            orderList.innerHTML = html;
+        }
+
+        // ==========================================
+        // CÁC HÀM XỬ LÝ POPUP ĐÁNH GIÁ
+        // ==========================================
+        function openReviewModal(index) {
+            currentReviewIndex = index;
+            currentRating = 0;
+            document.getElementById("reviewComment").value = "";
+            updateStarUI(0);
+            document.getElementById("reviewModal").style.display = "flex";
+        }
+
+        function closeReviewModal() {
+            document.getElementById("reviewModal").style.display = "none";
+        }
+
+        const stars = document.querySelectorAll(".star");
+        stars.forEach(star => {
+            star.addEventListener("click", function () {
+                currentRating = parseInt(this.getAttribute("data-value"));
+                updateStarUI(currentRating);
+            });
+        });
+
+        function updateStarUI(rating) {
+            stars.forEach(star => {
+                if (parseInt(star.getAttribute("data-value")) <= rating) {
+                    star.classList.add("selected");
+                } else {
+                    star.classList.remove("selected");
+                }
+            });
+        }
+
+        function submitReview() {
+            if (currentRating === 0) {
+                alert("Vui lòng chọn số sao đánh giá (từ 1 đến 5)!");
+                return;
+            }
+
+            const comment = document.getElementById("reviewComment").value;
+            let allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+
+            if (allOrders[currentReviewIndex].hasReviewed || allOrders[currentReviewIndex].review) {
+                alert("⛔ Bạn đã đánh giá đơn hàng này rồi! Mỗi đơn chỉ được đánh giá 1 lần.");
+                closeReviewModal();
+                return;
+            }
+
+            allOrders[currentReviewIndex].hasReviewed = true;
+
+            allOrders[currentReviewIndex].review = {
+                rating: currentRating,
+                content: comment || "Khách hàng không để lại bình luận.",
+                adminReply: ""
+            };
+
+            localStorage.setItem("allOrders", JSON.stringify(allOrders));
+            alert("Cảm ơn bạn đã gửi đánh giá! Chúc bạn ngon miệng.");
+
+            closeReviewModal();
+            loadAllOrders();
+        }
+
+        window.onload = loadAllOrders;
+    </script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác Nhận Đơn Hàng & Thanh Toán</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .checkout-container { max-width: 650px; background: white; margin: 20px auto; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h2 { color: #4CAF50; text-align: center; margin-top: 0; font-size: 26px; }
+        h3 { border-bottom: 2px solid #f4f6f9; padding-bottom: 8px; color: #444; margin-top: 25px; font-size: 18px; }
+        
+        /* Danh sách sản phẩm */
+        .order-summary { margin-bottom: 20px; }
+        .order-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed #eee; }
+        .order-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; margin-right: 15px; }
+        .item-info { display: flex; align-items: center; }
+        .item-details { display: flex; flex-direction: column; gap: 4px; }
+        .item-name { font-weight: 600; color: #222; }
+        .item-unit-price { font-size: 13px; color: #888; }
+        .item-qty { font-size: 13px; color: #555; background: #eef2f7; padding: 2px 8px; border-radius: 10px; display: inline-block; width: max-content; }
+        .item-price { font-weight: bold; color: #333; font-size: 15px; }
+        
+        /* Hộp điểm tích lũy */
+        .reward-points-box { background-color: #fff9e6; border: 1px solid #ffe0b2; padding: 15px; border-radius: 8px; margin: 20px 0; display: flex; align-items: center; justify-content: space-between; }
+        .points-label { font-weight: bold; color: #f57c00; display: flex; align-items: center; gap: 6px; font-size: 15px; }
+        .points-checkbox { width: 19px; height: 19px; cursor: pointer; }
+
+        /* Khối tính tiền */
+        .price-block { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 25px; }
+        .price-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
+        .price-row:last-child { margin-bottom: 0; }
+        .grand-total { font-size: 19px; font-weight: bold; color: #e44d26; border-top: 1px dashed #ddd; padding-top: 12px; margin-top: 5px; }
+
+        /* Form điền thông tin */
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #444; font-size: 14px; }
+        .form-group input, .form-group select { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; transition: 0.2s; }
+        .form-group input:focus, .form-group select:focus { border-color: #4CAF50; outline: none; box-shadow: 0 0 5px rgba(76, 175, 80, 0.2); }
+        
+        /* Nút bấm */
+        .btn-submit { width: 100%; padding: 14px; background-color: #4CAF50; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-submit:hover { background-color: #45a049; }
+        .btn-back { display: block; text-align: center; margin-top: 15px; color: #666; text-decoration: none; font-size: 14px; }
+        .btn-back:hover { color: #333; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="checkout-container">
+    <h2>Xác Nhận Đơn Hàng</h2>
+    
+    <div class="order-summary">
+        <h3>Món ăn đã chọn</h3>
+        <div id="checkoutOrderList">
+            </div>
+
+        <div class="reward-points-box">
+            <div class="points-label">
+                🪙 Điểm hiện có: <span id="availablePoints">0</span> điểm 
+                <small style="font-weight: normal; color: #666;">(1 điểm = 1,000đ)</small>
+            </div>
+            <div>
+                <label style="cursor:pointer; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 5px;">
+                    <input type="checkbox" id="usePointsCheckbox" class="points-checkbox" onchange="togglePoints()"> Dùng điểm trừ tiền
+                </label>
+            </div>
+        </div>
+
+        <div class="price-block">
+            <div class="price-row">
+                <span>Tổng tiền hàng:</span>
+                <span id="subTotal" style="font-weight: 500;">0 VNĐ</span>
+            </div>
+            <div class="price-row" id="discountRow" style="display: none; color: #F44336; font-weight: 500;">
+                <span>Giảm giá tích lũy:</span>
+                <span id="discountAmount">-0 VNĐ</span>
+            </div>
+            <div class="price-row grand-total">
+                <span>Tổng thanh toán:</span>
+                <span id="checkoutGrandTotal">0 VNĐ</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="customer-info">
+        <h3>Thông tin giao hàng</h3>
+        <form id="checkoutForm" onsubmit="handleCheckout(event)">
+            <div class="form-group">
+                <label for="fullname">Họ và tên người nhận:</label>
+                <input type="text" id="fullname" required placeholder="Ví dụ: Nguyễn Văn A">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Số điện thoại:</label>
+                <input type="tel" id="phone" required placeholder="Ví dụ: 0901234567" pattern="[0-9]{10}">
+            </div>
+
+            <div class="form-group">
+                <label for="address">Địa chỉ nhận hàng chi tiết:</label>
+                <input type="text" id="address" required placeholder="Số nhà, tên đường, phường, quận...">
+            </div>
+
+            <div class="form-group">
+                <label for="payment">Phương thức thanh toán:</label>
+                <select id="payment">
+                    <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                    <option value="Banking">Chuyển khoản ngân hàng</option>
+                    <option value="Momo">Ví điện tử Momo</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit">Xác nhận đặt hàng</button>
+        </form>
+    </div>
+
+    <a href="cart.html" class="btn-back">⬅ Quay lại giỏ hàng</a>
+</div>
+
+<script>
+let pointValue = 1000; // Quy đổi mặc định: 1 điểm = 1000 VNĐ
+let originalTotal = 0; // Lưu tổng số tiền gốc của đơn hàng
+let userPoints = 0;    // Điểm hiện có của user
+
+// Hàm lấy dữ liệu giỏ hàng và điểm tích lũy hiển thị lên màn hình
+function loadCheckoutData() {
+    // 1. Lấy số điểm hiện tại đang lưu trong hệ thống (Đồng bộ với trang points.html)
+    userPoints = parseInt(localStorage.getItem("userPoints")) || 85; // Mặc định giả lập 85 điểm nếu chưa có
+    document.getElementById("availablePoints").innerText = userPoints;
+
+    // 2. Lấy danh sách bánh trong giỏ hàng
+    const orderListContainer = document.getElementById("checkoutOrderList");
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    
+    if (cart.length === 0) {
+        orderListContainer.innerHTML = "<p style='text-align:center; color:#999; padding:20px 0;'>Không có sản phẩm nào trong giỏ.</p>";
+        return;
+    }
+
+    let htmlContent = "";
+    originalTotal = 0;
+
+    cart.forEach(item => {
+        // Chuẩn hóa giá tiền (bỏ chữ, ép kiểu số)
+        let price = typeof item.price === 'string' 
+            ? parseInt(item.price.replace(/\D/g, "")) 
+            : item.price;
+        
+        let quantity = parseInt(item.quantity) || 1;
+        let itemTotal = price * quantity;
+        originalTotal += itemTotal;
+
+        // Vẽ giao diện: Có tên bánh, giá 1 chiếc lẻ, số lượng mua, và tổng tiền dòng đó
+        htmlContent += `
+            <div class="order-item">
+                <div class="item-info">
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="item-details">
+                        <span class="item-name">${item.name}</span>
+                        <span class="item-unit-price">Giá lẻ: ${price.toLocaleString()} vnd</span> 
+                        <span class="item-qty">Số lượng: ${quantity}</span>
+                    </div>
+                </div>
+                <div class="item-price">${itemTotal.toLocaleString()} vnd</div>
+            </div>
+        `;
+    });
+
+    orderListContainer.innerHTML = htmlContent;
+    
+    // Tính toán số tiền hiển thị ban đầu
+    calculateFinalPrice();
+}
+
+// Hàm tính tiền tự động dựa trên trạng thái Checkbox tích điểm
+function calculateFinalPrice() {
+    const isUsingPoints = document.getElementById("usePointsCheckbox").checked;
+    const discountRow = document.getElementById("discountRow");
+    const discountAmountText = document.getElementById("discountAmount");
+    const grandTotalContainer = document.getElementById("checkoutGrandTotal");
+    const subTotalContainer = document.getElementById("subTotal");
+
+    // Hiển thị tổng tiền hàng gốc
+    subTotalContainer.innerText = `${originalTotal.toLocaleString()} VNĐ`;
+
+    let discount = 0;
+    if (isUsingPoints) {
+        discount = userPoints * pointValue; // Tính số tiền được giảm
+        
+        // Không cho phép số tiền giảm vượt quá tổng hóa đơn
+        if (discount > originalTotal) {
+            discount = originalTotal;
+        }
+
+        // Hiện dòng giảm giá lên giao diện
+        discountRow.style.display = "flex";
+        discountAmountText.innerText = `-${discount.toLocaleString()} VNĐ`;
+    } else {
+        // Ẩn dòng giảm giá đi nếu khách không dùng điểm
+        discountRow.style.display = "none";
+    }
+
+    // Tính toán số tiền thanh toán cuối cùng
+    let finalTotal = originalTotal - discount;
+    grandTotalContainer.innerText = `${finalTotal.toLocaleString()} VNĐ`;
+}
+
+// Hàm lắng nghe sự kiện bấm click ô tích điểm
+function togglePoints() {
+    calculateFinalPrice();
+}
+
+// Hàm xử lý khi bấm nút "Xác nhận đặt hàng"
+function handleCheckout(event) {
+    event.preventDefault(); // Chặn tải lại trang
+
+    // 1. ĐẢM BẢO LẤY ĐÚNG TÀI KHOẢN ĐANG ĐĂNG NHẬP ĐỂ PHÂN TÁCH HỘP ĐIỂM
+    const currentUser = localStorage.getItem("currentUser") || "guest";
+    const userPointsKey = "userPoints_" + currentUser;
+    const pointsHistoryKey = "pointsHistory_" + currentUser;
+
+    // Lấy số điểm THỰC TẾ của riêng tài khoản này từ LocalStorage ra để tính toán
+    let userPoints = parseInt(localStorage.getItem(userPointsKey)) || 0;
+    const pointValue = 1000; // Định nghĩa lại tỷ lệ đổi điểm (1 điểm = 1000đ)
+
+    const fullname = document.getElementById("fullname").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const payment = document.getElementById("payment").value;
+    const isUsingPoints = document.getElementById("usePointsCheckbox").checked;
+
+    // Giữ nguyên 100% logic tính tiền cũ của bạn (Sử dụng userPoints riêng biệt vừa lấy)
+    let discount = isUsingPoints ? (userPoints * pointValue) : 0;
+    if (discount > originalTotal) discount = originalTotal;
+    let finalTotal = originalTotal - discount;
+
+    // Lấy giỏ hàng hiện tại để đóng gói đơn hàng
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    // 2. TẠO ĐƠN HÀNG MỚI ĐỂ LƯU VÀO DANH SÁCH CHO ADMIN XEM
+    const newOrder = {
+        orderId: "DH" + Math.floor(Math.random() * 90000 + 10000),
+        customerName: fullname,
+        username: currentUser, // Lưu lại tên tài khoản gốc (Quynh hoặc Diem) để hệ thống Admin đối chiếu
+        phone: phone,
+        address: address,
+        paymentMethod: payment,
+        items: cart,
+        totalPrice: finalTotal,
+        date: new Date().toLocaleString(),
+        status: "Chưa xử lý",
+        // Lưu vết điểm số của đơn này để Admin nhìn vào bảng đơn hàng biết ngay
+        pointsUsed: isUsingPoints ? `-${userPoints} điểm` : `+10 điểm` 
+    };
+
+    // Đẩy đơn hàng mới lên đầu danh sách quản lý đơn của Admin
+    let allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+    allOrders.unshift(newOrder);
+    localStorage.setItem("allOrders", JSON.stringify(allOrders));
+
+    // 3. XỬ LÝ CẬP NHẬT ĐIỂM VÀ LỊCH SỬ VÀO ĐÚNG TÀI KHOẢN ĐANG ĐĂNG NHẬP
+    let pointsHistory = JSON.parse(localStorage.getItem(pointsHistoryKey)) || [];
+    
+    if (isUsingPoints) {
+        // Ghi nhận lịch sử trừ điểm (Giữ nguyên cấu trúc object cũ của bạn)
+        pointsHistory.unshift({
+            date: new Date().toLocaleString(),
+            note: "Dùng điểm trừ tiền mua bánh",
+            change: `-${userPoints}`
+        });
+        localStorage.setItem(userPointsKey, "0"); // Reset điểm của CHÍNH tài khoản này về 0
+    } else {
+        // Nếu không xài điểm -> Thưởng thêm 10 điểm cho tài khoản này (Giữ nguyên cấu trúc cũ của bạn)
+        pointsHistory.unshift({
+            date: new Date().toLocaleString(),
+            note: "Tích điểm từ đơn hàng mới",
+            change: "+10"
+        });
+        localStorage.setItem(userPointsKey, (userPoints + 10).toString()); // Cộng tích lũy vào tài khoản này
+    }
+    
+    // Lưu lịch sử biến động điểm vào bộ nhớ RIÊNG của tài khoản
+    localStorage.setItem(pointsHistoryKey, JSON.stringify(pointsHistory));
+
+    // Giữ nguyên 100% câu alert thông báo thành công cá nhân hóa cực đẹp của bạn
+    alert(`🎉 Chúc mừng ${fullname} đã đặt hàng thành công!\n💰 Tổng tiền thanh toán: ${finalTotal.toLocaleString()} VNĐ\n🚚 Hình thức: [${payment}]. Đơn hàng sẽ sớm được giao tới sớm cho bạn!`);
+    
+    // Xóa sạch giỏ hàng và đưa khách hàng quay lại trang chủ (Giữ nguyên của bạn)
+    localStorage.removeItem("cart"); 
+    window.location.href = "customerIndex.html"; 
+}
+
+function handleCheckout(event) {
+    event.preventDefault(); // Chặn tải lại trang
+
+    const fullname = document.getElementById("fullname").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const payment = document.getElementById("payment").value;
+    const isUsingPoints = document.getElementById("usePointsCheckbox").checked;
+
+    // Tính toán số tiền cuối cùng
+    let discount = isUsingPoints ? (userPoints * pointValue) : 0;
+    if (discount > originalTotal) discount = originalTotal;
+    let finalTotal = originalTotal - discount;
+
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    // TẠO ĐỐI TƯỢNG ĐƠN HÀNG MỚI
+   // Tìm đoạn này trong hàm handleCheckout của file checkout.html và thay thế:
+    const newOrder = {
+        orderId: "DH" + Math.floor(Math.random() * 90000 + 10000),
+        customerName: fullname,
+        phone: phone,
+        address: address,
+        paymentMethod: payment,
+        items: cart,
+        totalPrice: finalTotal,
+        date: new Date().toLocaleString(),
+        status: "Chưa xử lý",
+        // THÊM DÒNG NÀY ĐỂ LƯU TRẠNG THÁI ĐIỂM CỦA ĐƠN HÀNG
+        pointsUsed: isUsingPoints ? `-${userPoints} điểm` : `+10 điểm` 
+    };
+
+    // LƯU ĐƠN HÀNG VÀO HỆ THỐNG ĐỂ ADMIN VÀ KHÁCH XEM
+    let allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+    allOrders.unshift(newOrder); // Đẩy đơn hàng mới lên đầu danh sách
+    localStorage.setItem("allOrders", JSON.stringify(allOrders));
+
+    // Xử lý cập nhật điểm (Giữ nguyên logic cũ của bạn)
+    let pointsHistory = JSON.parse(localStorage.getItem("pointsHistory")) || [];
+    if (isUsingPoints) {
+        pointsHistory.unshift({ date: new Date().toLocaleString(), note: `Dùng điểm cho đơn ${newOrder.orderId}`, change: `-${userPoints}` });
+        localStorage.setItem("userPoints", "0");
+    } else {
+        pointsHistory.unshift({ date: new Date().toLocaleString(), note: `Tích điểm từ đơn ${newOrder.orderId}`, change: "+10" });
+        localStorage.setItem("userPoints", (userPoints + 10).toString());
+    }
+    localStorage.setItem("pointsHistory", JSON.stringify(pointsHistory));
+
+    alert(`🎉 Đặt hàng thành công! Mã đơn của bạn là: ${newOrder.orderId}`);
+    
+    localStorage.removeItem("cart"); 
+    window.location.href = "customerIndex.html"; 
+}
+
+// Kích hoạt nạp dữ liệu ngay khi vừa mở trang lên
+window.onload = loadCheckoutData;
+</script>
+
+</body>
+</html>

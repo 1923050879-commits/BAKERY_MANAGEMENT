@@ -1,0 +1,60 @@
+{
+  "name": "Bánh kem dâu",
+  "description": "Bánh kem mềm mịn, phủ dâu tươi",
+  "image": "img/cake1.png",
+  "price": 120000
+}
+{
+  "name": "Bánh chocolate",
+  "description": "Socola đậm vị, thơm ngon",
+  "image": "img/cake2.png",
+  "price": 150000
+}
+{
+  "name": "Bánh tiramisu",
+  "description": "Hương vị Ý truyền thống",
+  "image": "img/cake3.png",
+  "price": 180000
+}
+{
+  "name": "Bánh matcha",
+  "description": "Trà xanh Nhật Bản thanh nhẹ",
+  "image": "img/cake4.png",
+  "price": 160000
+}
+{
+  "name": "Bánh red velvet",
+  "description": "Mềm mịn, màu đỏ đặc trưng",
+  "image": "img/cake5.png",
+  "price": 170000
+}
+{
+  "name": "Bánh bắp",
+  "description": "Ngọt nhẹ, thơm mùi bắp",
+  "image": "img/cake6.png",
+  "price": 140000
+}
+{
+  "name": "Bánh phô mai",
+  "description": "Cheesecake béo mịn, tan chảy",
+  "image": "img/cake7.png",
+  "price": 190000
+}
+{
+  "name": "Bánh mousse xoài",
+  "description": "Chua nhẹ, mát lạnh",
+  "image": "img/cake8.png",
+  "price": 165000
+}
+{
+  "name": "Bánh oreo",
+  "description": "Kết hợp bánh oreo giòn tan",
+  "image": "img/cake9.png",
+  "price": 155000
+}
+{
+  "name": "Bánh caramel",
+  "description": "Ngọt dịu, thơm mùi caramel",
+  "image": "img/cake10.png",
+  "price": 145000
+}

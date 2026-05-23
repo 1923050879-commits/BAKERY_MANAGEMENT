@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Quản Lý Đơn Hàng</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eceff1;
+            padding: 20px;
+        }
+
+        .admin-container {
+            max-width: 1100px;
+            background: white;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #37474f;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #cfd8dc;
+            text-align: left;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #139213bb;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        /* CSS cho các nút thao tác */
+        .btn-action {
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            margin-bottom: 5px;
+        }
+
+        .btn-shipping {
+            background: #2196F3;
+        }
+
+            .btn-shipping:hover {
+                background: #0b7dda;
+            }
+
+        .btn-success {
+            background: #4caf50;
+        }
+
+            .btn-success:hover {
+                background: #388e3c;
+            }
+
+        .disabled-btn {
+            background: #b0bec5;
+            color: #78909c;
+            cursor: not-allowed;
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-top: 15px;
+            color: #546e7a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* CSS cho khu vực Đánh giá */
+        .review-box {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .stars {
+            color: #fbc02d;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .review-content {
+            font-style: italic;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .admin-reply {
+            background: #e8f5e9;
+            border-left: 3px solid #4CAF50;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            color: #2e7d32;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-reply {
+            background: #607d8b;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+            .btn-reply:hover {
+                background: #455a64;
+            }
+
+        .btn-delete-review {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+            .btn-delete-review:hover {
+                background: #d32f2f;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <h2>🛠 Hệ Thống Quản Lý Đơn Hàng (ADMIN)</h2>
+        <a href="adminIndex.html" class="btn-back">⬅ Quay lại trang quản trị</a>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Thông tin món</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th style="width: 250px;">Đánh giá của khách</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="adminOrderTable">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function loadAdminOrders() {
+            const tableBody = document.getElementById("adminOrderTable");
+            const allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+
+            if (allOrders.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#999; padding: 30px;">Chưa có đơn hàng nào được đặt.</td></tr>`;
+                return;
+            }
+
+            let html = "";
+            allOrders.forEach((order, index) => {
+                let itemsText = "";
+                if (order.items && Array.isArray(order.items)) {
+                    itemsText = order.items.map(item => `• ${item.name} (x${item.quantity})`).join("<br>");
+                } else {
+                    itemsText = "Không có thông tin món";
+                }
+
+                let statusHtml = "";
+                let buttonHtml = "";
+
+                if (order.status === "Chưa xử lý" || !order.status) {
+                    statusHtml = `<span style="color: #ff9800; font-weight: bold;">Chưa xử lý</span>`;
+                    buttonHtml = `<button class="btn-action btn-shipping" onclick="changeStatus(${index}, 'Đang giao hàng')">Xác nhận giao</button>`;
+                }
+                else if (order.status === "Đang giao hàng") {
+                    statusHtml = `<span style="color: #00bcd4; font-weight: bold;">🚚 Đang giao hàng</span>`;
+                    buttonHtml = `<button class="btn-action btn-success" onclick="changeStatus(${index}, 'Đã giao thành công')">Đã giao thành công</button>`;
+                }
+                else if (order.status === "Đã giao thành công" || order.status === "Đã xác nhận") {
+                    statusHtml = `<span style="color: #4CAF50; font-weight: bold;">✅ Đã giao thành công</span>`;
+                    buttonHtml = `<button class="btn-action disabled-btn" disabled>✓ Hoàn tất</button>`;
+                }
+
+                // ==========================================
+                // XỬ LÝ HIỂN THỊ ĐÁNH GIÁ BÊN ADMIN
+                // ==========================================
+                let reviewHtml = "";
+
+                if (order.status === "Đã giao thành công" || order.status === "Đã xác nhận") {
+                    // Khách có đánh giá
+                    if (order.review) {
+                        let stars = '⭐'.repeat(order.review.rating) + '☆'.repeat(5 - order.review.rating);
+                        let adminReplyHtml = order.review.adminReply
+                            ? `<div class="admin-reply"><strong>Admin:</strong> ${order.review.adminReply}</div>`
+                            : "";
+
+                        reviewHtml = `
+                        <div class="review-box">
+                            <div class="stars">${stars}</div>
+                            <div class="review-content">"${order.review.content}"</div>
+                            ${adminReplyHtml}
+                            <div class="review-actions">
+                                <button class="btn-reply" onclick="replyReview(${index})">Phản hồi</button>
+                                <button class="btn-delete-review" onclick="deleteReview(${index})">Xóa</button>
+                            </div>
+                        </div>
+                    `;
+                    }
+                    // Admin đã xóa đánh giá này
+                    else if (order.hasReviewed) {
+                        reviewHtml = `<span style="color:#f44336; font-weight:bold; font-style:italic;">Đã xóa vi phạm</span>`;
+                    }
+                    // Khách chưa thèm đánh giá
+                    else {
+                        reviewHtml = `<span style="color:#999; font-style:italic;">Chưa đánh giá</span>`;
+                    }
+                } else {
+                    reviewHtml = `<span style="color:#ccc;">-</span>`;
+                }
+
+                html += `
+                <tr>
+                    <td style="font-weight:bold;">${order.orderId}</td>
+                    <td>
+                        <strong>${order.customerName}</strong><br>
+                        <small>${order.phone}</small><br>
+                        <small style="color:#666">${order.address}</small>
+                    </td>
+                    <td>${itemsText}</td>
+                    <td style="color:red; font-weight:bold;">${parseInt(order.totalPrice).toLocaleString()}đ</td>
+                    <td>${statusHtml}</td>
+                    <td>${reviewHtml}</td>
+                    <td>${buttonHtml}</td>
+                </tr>
+            `;
+            });
+            tableBody.innerHTML = html;
+        }
+
+        function changeStatus(index, newStatus) {
+            let allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+            allOrders[index].status = newStatus;
+            localStorage.setItem("allOrders", JSON.stringify(allOrders));
+            loadAdminOrders();
+        }
+
+        function replyReview(index) {
+            let allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+            let reply = prompt("Nhập nội dung phản hồi của cửa hàng đối với đánh giá này:");
+            if (reply && reply.trim() !== "") {
+                allOrders[index].review.adminReply = reply;
+                localStorage.setItem("allOrders", JSON.stringify(allOrders));
+                loadAdminOrders();
+                alert("Đã gửi phản hồi thành công!");
+            }
+        }
+
+        // XÓA ĐÁNH GIÁ ĐÃ ĐƯỢC CHỐT CHẶN AN TOÀN
+        function deleteReview(index) {
+            if (confirm("Bạn có chắc chắn muốn xóa vĩnh viễn đánh giá này không? Khách hàng sẽ không thể đánh giá lại!")) {
+                let allOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
+
+                // Cố định chốt chặn (Phòng trường hợp ngày xưa chưa có chốt này)
+                allOrders[index].hasReviewed = true;
+
+                // Xóa thuộc tính review
+                delete allOrders[index].review;
+
+                localStorage.setItem("allOrders", JSON.stringify(allOrders));
+                loadAdminOrders();
+            }
+        }
+
+        window.onload = loadAdminOrders;
+    </script>
+</body>
+</html>
